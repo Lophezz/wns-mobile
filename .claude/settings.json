@@ -1,0 +1,5 @@
+{
+  "anthropicBaseUrl": "http://localhost:20128/v1",
+  "anthropicApiKey": "sk-592cb0a48ab85bee-33a1a2-2f59b019",
+  "anthropicModel": "combo/combo"
+}

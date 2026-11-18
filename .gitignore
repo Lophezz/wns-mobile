@@ -50,6 +50,6 @@ yarn-error.*
 
 example
 
-# generated native folders
+# generated native folders (managed by CNG / expo prebuild — never commit)
 /ios
 /android
