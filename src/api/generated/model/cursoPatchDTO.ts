@@ -11,6 +11,7 @@ export interface CursoPatchDTO {
   titulo?: string;
   descricao?: string;
   preco?: number;
+  precoPromocional?: number;
   cargaHoraria?: number;
   isActive?: boolean;
   tipoCurso?: CursoPatchDTOTipoCurso;

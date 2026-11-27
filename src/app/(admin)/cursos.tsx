@@ -67,6 +67,18 @@ function extrairArrayCursos(raw: any): any[] {
   return [];
 }
 
+function inferirMimeType(fileName?: string, mimeType?: string): string {
+  if (mimeType) return mimeType;
+  const lower = (fileName || '').toLowerCase();
+  if (lower.endsWith('.xlsx')) {
+    return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  }
+  if (lower.endsWith('.xls')) {
+    return 'application/vnd.ms-excel';
+  }
+  return 'application/pdf';
+}
+
 export default function AdminCursosScreen() {
   const queryClient = useQueryClient();
   const showToast = useToastStore((s) => s.showToast);
@@ -74,7 +86,7 @@ export default function AdminCursosScreen() {
   const [modalVisivel, setModalVisivel] = useState(false);
   const [cursoEditandoId, setCursoEditandoId] = useState<string | null>(null);
 
-  // Estados do Modal de Materiais (PDF)
+  // Estados do Modal de Materiais (PDF / Excel)
   const [cursoMaterialSelecionado, setCursoMaterialSelecionado] = useState<any | null>(null);
   const [tituloMaterial, setTituloMaterial] = useState('');
   const [arquivoSelecionado, setArquivoSelecionado] = useState<{
@@ -83,7 +95,7 @@ export default function AdminCursosScreen() {
     mimeType?: string;
     size?: number;
   } | null>(null);
-  const [enviandoPdf, setEnviandoPdf] = useState(false);
+  const [enviandoMaterial, setEnviandoMaterial] = useState(false);
 
   const {
     data: cursosAllData,
@@ -254,10 +266,14 @@ export default function AdminCursosScreen() {
     }
   };
 
-  const handleEscolherPdf = async () => {
+  const handleEscolherMaterial = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: 'application/pdf',
+        type: [
+          'application/pdf',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.ms-excel',
+        ],
         copyToCacheDirectory: true,
       });
 
@@ -275,15 +291,16 @@ export default function AdminCursosScreen() {
         return;
       }
 
+      const fileName = file.name || 'material.pdf';
       setArquivoSelecionado({
         uri: file.uri,
-        name: file.name || 'material.pdf',
-        mimeType: file.mimeType || 'application/pdf',
+        name: fileName,
+        mimeType: inferirMimeType(fileName, file.mimeType),
         size: file.size,
       });
 
       if (!tituloMaterial.trim()) {
-        setTituloMaterial(file.name.replace(/\.pdf$/i, ''));
+        setTituloMaterial(fileName.replace(/\.(pdf|xlsx|xls)$/i, ''));
       }
     } catch {
       showToast({
@@ -294,24 +311,24 @@ export default function AdminCursosScreen() {
     }
   };
 
-  const handleUploadPdf = async () => {
+  const handleUploadMaterial = async () => {
     if (!cursoIdMat || !tituloMaterial.trim() || !arquivoSelecionado) {
       showToast({
         type: 'warning',
         title: 'Campos obrigatórios',
-        message: 'Informe o título da apostila/material e escolha um arquivo PDF.',
+        message: 'Informe o título do material e escolha um arquivo PDF ou Excel.',
       });
       return;
     }
 
     try {
-      setEnviandoPdf(true);
+      setEnviandoMaterial(true);
       const formData = new FormData();
       formData.append('titulo', tituloMaterial.trim());
       formData.append('arquivo', {
         uri: arquivoSelecionado.uri,
         name: arquivoSelecionado.name,
-        type: arquivoSelecionado.mimeType || 'application/pdf',
+        type: inferirMimeType(arquivoSelecionado.name, arquivoSelecionado.mimeType),
       } as any);
 
       await AXIOS_INSTANCE.post(`/mat/${cursoIdMat}/materiais`, formData, {
@@ -326,24 +343,24 @@ export default function AdminCursosScreen() {
       setArquivoSelecionado(null);
       showToast({
         type: 'success',
-        title: 'PDF publicado!',
-        message: 'O material já está disponível para os alunos matriculados neste curso.',
+        title: 'Material publicado!',
+        message: 'O arquivo já está disponível para os alunos matriculados neste curso.',
       });
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||
-        'Não foi possível enviar o PDF (verifique se tem até 20MB).';
+        'Não foi possível enviar o material (verifique se é PDF/Excel e tem até 20MB).';
       showToast({
         type: 'error',
         title: 'Erro no upload',
         message: msg,
       });
     } finally {
-      setEnviandoPdf(false);
+      setEnviandoMaterial(false);
     }
   };
 
-  const handleDeletarPdf = async (materialId: string) => {
+  const handleDeletarMaterial = async (materialId: string) => {
     try {
       await deletarMaterialMutation.mutateAsync({ materialId });
       await queryClient.invalidateQueries({ queryKey: getListarMateriaisQueryKey(cursoIdMat) });
@@ -369,7 +386,7 @@ export default function AdminCursosScreen() {
             Catálogo Completo (/cursos/all)
           </Text>
           <Text className="font-poppins text-gray-500 text-xs">
-            Gerencie cursos, visibilidade e materiais em PDF.
+            Gerencie cursos, visibilidade e materiais (PDF / Excel).
           </Text>
         </View>
         <TouchableOpacity
@@ -511,7 +528,7 @@ export default function AdminCursosScreen() {
                   >
                     <FileText size={15} color="#b30016" />
                     <Text className="text-xs font-poppins-bold text-brand ml-1.5">
-                      Materiais (PDF)
+                      Materiais (PDF / Excel)
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -696,13 +713,13 @@ export default function AdminCursosScreen() {
         </View>
       </Modal>
 
-      {/* Modal de Upload e Gestão de Materiais (PDFs) do Curso */}
+      {/* Modal de Upload e Gestão de Materiais (PDF / Excel) do Curso */}
       <Modal visible={!!cursoMaterialSelecionado} animationType="slide" transparent>
         <View className="flex-1 bg-black/50 justify-end">
           <View className="bg-white rounded-t-3xl p-6 max-h-[90%]">
             <View className="flex-row justify-between items-center mb-2">
               <Text className="text-lg font-poppins-bold text-gray-900">
-                📄 Materiais em PDF
+                📄 Materiais (PDF / Excel)
               </Text>
               <TouchableOpacity onPress={() => setCursoMaterialSelecionado(null)}>
                 <X size={24} color="#6b7280" />
@@ -719,18 +736,18 @@ export default function AdminCursosScreen() {
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View className="bg-gray-50 p-4 rounded-2xl border border-gray-200 mb-5">
                 <Text className="font-poppins-bold text-xs text-gray-800 uppercase mb-2">
-                  Publicar Novo PDF (Máx. 20 MB)
+                  Publicar Novo Material - PDF ou Excel (Máx. 20 MB)
                 </Text>
 
                 <TextInput
-                  placeholder="Título do material (ex: Apostila Módulo 1)"
+                  placeholder="Título do material (ex: Apostila Módulo 1 ou Planilha)"
                   value={tituloMaterial}
                   onChangeText={setTituloMaterial}
                   className="bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 font-poppins text-sm text-gray-900 mb-3"
                 />
 
                 <TouchableOpacity
-                  onPress={handleEscolherPdf}
+                  onPress={handleEscolherMaterial}
                   className="flex-row items-center justify-center bg-white border border-dashed border-gray-300 py-3 px-4 rounded-xl mb-3"
                 >
                   <FileText size={18} color="#b30016" />
@@ -740,22 +757,22 @@ export default function AdminCursosScreen() {
                   >
                     {arquivoSelecionado
                       ? `Selecionado: ${arquivoSelecionado.name}`
-                      : 'Escolher arquivo .PDF no aparelho'}
+                      : 'Escolher arquivo .PDF, .XLSX ou .XLS no aparelho'}
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  onPress={handleUploadPdf}
-                  disabled={enviandoPdf}
+                  onPress={handleUploadMaterial}
+                  disabled={enviandoMaterial}
                   className="bg-brand py-3.5 rounded-xl flex-row items-center justify-center"
                 >
-                  {enviandoPdf ? (
+                  {enviandoMaterial ? (
                     <ActivityIndicator color="#ffffff" size="small" />
                   ) : (
                     <>
                       <Upload size={16} color="#ffffff" />
                       <Text className="text-white font-poppins-bold text-xs ml-2">
-                        ENVIAR PDF PARA O CURSO
+                        ENVIAR MATERIAL PARA O CURSO
                       </Text>
                     </>
                   )}
@@ -770,7 +787,7 @@ export default function AdminCursosScreen() {
                 <ActivityIndicator color="#b30016" className="my-4" />
               ) : materiais.length === 0 ? (
                 <Text className="font-poppins text-xs text-gray-500 text-center py-4">
-                  Nenhum PDF publicado para este curso ainda.
+                  Nenhum material publicado para este curso ainda.
                 </Text>
               ) : (
                 materiais.map((mat: any, idx: number) => (
@@ -780,7 +797,7 @@ export default function AdminCursosScreen() {
                   >
                     <View className="flex-1 mr-3">
                       <Text className="font-poppins-bold text-xs text-gray-900">
-                        {mat.titulo || 'Material em PDF'}
+                        {mat.titulo || 'Material do Curso'}
                       </Text>
                       {mat.createdAt && (
                         <Text className="font-poppins text-[11px] text-gray-500 mt-0.5">
@@ -799,7 +816,7 @@ export default function AdminCursosScreen() {
                         </TouchableOpacity>
                       )}
                       <TouchableOpacity
-                        onPress={() => handleDeletarPdf(String(mat.id))}
+                        onPress={() => handleDeletarMaterial(String(mat.id))}
                         className="p-2 bg-red-50 rounded-lg"
                       >
                         <Trash2 size={16} color="#dc2626" />

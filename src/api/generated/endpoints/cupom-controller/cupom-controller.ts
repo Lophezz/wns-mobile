@@ -26,6 +26,7 @@ import type {
 
 import type {
   AlternarStatus1Body,
+  CupomPatchDTO,
   CupomRequestDTO,
   CupomResponseDTO,
   ValidarCupomParams
@@ -199,6 +200,127 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCriarCupomMutationOptions(options), queryClient);
+    }
+    export const deletarCupom = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/cupons/${id}`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getDeletarCupomMutationKey = () => ['deletarCupom'] as const;
+
+export const getDeletarCupomMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletarCupom>>, TError,DeletarCupomMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletarCupom>>, TError,DeletarCupomMutationVariables, TContext> => {
+
+const mutationKey = getDeletarCupomMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletarCupom>>, DeletarCupomMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletarCupom(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletarCupomMutationResult = NonNullable<Awaited<ReturnType<typeof deletarCupom>>>
+
+    export type DeletarCupomMutationError = unknown
+    export type DeletarCupomMutationVariables = {id: string}
+
+    export const useDeletarCupom = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletarCupom>>, TError,DeletarCupomMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deletarCupom>>,
+        TError,
+        DeletarCupomMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeletarCupomMutationOptions(options), queryClient);
+    }
+    export const atualizarCupom = (
+    id: string,
+    cupomPatchDTO: CupomPatchDTO,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<CupomResponseDTO>(
+      {url: `/cupons/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: cupomPatchDTO, signal
+    },
+      options);
+    }
+
+
+
+
+export const getAtualizarCupomMutationKey = () => ['atualizarCupom'] as const;
+
+export const getAtualizarCupomMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof atualizarCupom>>, TError,AtualizarCupomMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof atualizarCupom>>, TError,AtualizarCupomMutationVariables, TContext> => {
+
+const mutationKey = getAtualizarCupomMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof atualizarCupom>>, AtualizarCupomMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  atualizarCupom(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AtualizarCupomMutationResult = NonNullable<Awaited<ReturnType<typeof atualizarCupom>>>
+    export type AtualizarCupomMutationBody = CupomPatchDTO
+    export type AtualizarCupomMutationError = unknown
+    export type AtualizarCupomMutationVariables = {id: string;data: CupomPatchDTO}
+
+    export const useAtualizarCupom = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof atualizarCupom>>, TError,AtualizarCupomMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof atualizarCupom>>,
+        TError,
+        AtualizarCupomMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAtualizarCupomMutationOptions(options), queryClient);
     }
     export const alternarStatus1 = (
     id: string,

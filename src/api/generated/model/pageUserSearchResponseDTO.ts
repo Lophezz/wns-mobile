@@ -12,12 +12,12 @@ import type { UserSearchResponseDTO } from './userSearchResponseDTO';
 export interface PageUserSearchResponseDTO {
   totalPages?: number;
   totalElements?: number;
-  first?: boolean;
-  last?: boolean;
   size?: number;
   content?: UserSearchResponseDTO[];
   number?: number;
   sort?: SortObject[];
+  first?: boolean;
+  last?: boolean;
   numberOfElements?: number;
   pageable?: PageableObject;
   empty?: boolean;

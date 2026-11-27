@@ -13,6 +13,7 @@ export * from './atualizarFaq200';
 export * from './aviso';
 export * from './avisoDTO';
 export * from './codeDTO';
+export * from './cupomPatchDTO';
 export * from './cupomRequestDTO';
 export * from './cupomResponseDTO';
 export * from './cursoPatchDTO';

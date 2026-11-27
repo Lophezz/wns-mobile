@@ -423,7 +423,7 @@ export default function MinhasMatriculasScreen() {
                 </Text>
               )}
 
-              {/* Botão de Materiais Didáticos (PDF) */}
+              {/* Botão de Materiais Didáticos (PDF / Excel) */}
               <TouchableOpacity
                 onPress={() => {
                   if (!cursoId) {
@@ -440,7 +440,7 @@ export default function MinhasMatriculasScreen() {
               >
                 <FileText size={16} color="#ffffff" />
                 <Text className="text-white font-poppins-bold text-xs ml-2">
-                  ACESSAR MATERIAIS E APOSTILAS (PDF)
+                  ACESSAR MATERIAIS (PDF / EXCEL)
                 </Text>
               </TouchableOpacity>
 
@@ -515,7 +515,7 @@ export default function MinhasMatriculasScreen() {
         </View>
       </Modal>
 
-      {/* Modal de Apostilas e PDFs do Aluno */}
+      {/* Modal de Materiais (PDF / Excel) do Aluno */}
       <Modal visible={!!cursoMateriaisModal} animationType="slide" transparent>
         <View className="flex-1 bg-black/50 justify-end">
           <View className="bg-white rounded-t-3xl p-6 max-h-[85%]">
@@ -523,7 +523,7 @@ export default function MinhasMatriculasScreen() {
               <View className="flex-row items-center">
                 <BookOpen size={20} color="#b30016" />
                 <Text className="text-lg font-poppins-bold text-gray-900 ml-2">
-                  Materiais do Curso
+                  Materiais (PDF / Excel)
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setCursoMateriaisModal(null)}>
@@ -539,17 +539,17 @@ export default function MinhasMatriculasScreen() {
               <View className="py-10 items-center">
                 <ActivityIndicator size="large" color="#b30016" />
                 <Text className="text-xs font-poppins text-gray-500 mt-2">
-                  Buscando materiais em PDF...
+                  Buscando materiais do curso...
                 </Text>
               </View>
             ) : materiais.length === 0 ? (
               <View className="bg-gray-50 p-6 rounded-2xl items-center border border-gray-100 my-4">
                 <FileText size={36} color="#9ca3af" />
                 <Text className="font-poppins-bold text-sm text-gray-800 mt-2">
-                  Nenhum PDF disponível ainda
+                  Nenhum material disponível ainda
                 </Text>
                 <Text className="font-poppins text-xs text-gray-500 text-center mt-1">
-                  O professor ou administrador ainda não publicou apostilas para este curso.
+                  O professor ou administrador ainda não publicou materiais para este curso.
                 </Text>
               </View>
             ) : (
@@ -576,7 +576,7 @@ export default function MinhasMatriculasScreen() {
                       </View>
                       <View className="flex-1">
                         <Text className="font-poppins-bold text-sm text-gray-900">
-                          {mat.titulo || `Apostila #${index + 1}`}
+                          {mat.titulo || `Material #${index + 1}`}
                         </Text>
                         {mat.createdAt && (
                           <Text className="font-poppins text-xs text-gray-500">
@@ -589,7 +589,7 @@ export default function MinhasMatriculasScreen() {
                     <View className="bg-brand px-3 py-2 rounded-xl flex-row items-center">
                       <Download size={14} color="#ffffff" />
                       <Text className="text-white font-poppins-bold text-xs ml-1">
-                        ABRIR PDF
+                        ABRIR
                       </Text>
                     </View>
                   </TouchableOpacity>
